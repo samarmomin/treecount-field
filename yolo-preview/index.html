@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#143c2b"><meta name="description" content="Private, offline-first plantation field counter">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css"><title>TreeCount Field</title>
+</head>
+<body>
+<header><div class="brand"><span class="mark">T</span><div><strong>TreeCount</strong><small>FIELD INVENTORY · YOLO PREVIEW 0.1</small></div></div><span id="offline" class="status">Checking offline cache</span></header>
+<main>
+<div class="notice" id="notice">Experimental YOLO pilot. Keep the lower trunks and ground visible; count accuracy is not validated.</div>
+<section class="panel" id="modelPanel"><div class="section-title"><h2>Detection engine</h2><span id="modelState">Loading model</span></div>
+<label>Engine<select id="engine"><option value="yolo" selected>YOLO11n pilot (experimental)</option><option value="heuristic">Original shape detector</option></select></label>
+<div class="controls secondary"><label class="filebutton">Load private ONNX weights<input id="modelFile" type="file" accept=".onnx,application/octet-stream"></label><label class="filebutton">Test photo<input id="photoFile" type="file" accept="image/*"></label></div>
+<label>YOLO confidence <output id="yoloConfVal">30%</output><input id="yoloConf" type="range" min="10" max="80" value="30"></label>
+<p class="hint" id="modelHelp">One learned class: standing trunk. Clone labels remain manual; multi-stem grouping has not been learned. YOLO counts are experimental.</p></section>
+<section class="metrics"><div><small>THIS ROW</small><strong id="count">0</strong><span id="rowDisplay">Row 01 · Unknown clone</span></div><div><small>ALL SAVED ROWS</small><strong id="total">0</strong><span id="savedRows">0 sessions</span></div></section>
+<section class="clone-summary"><div><span>Clone 3</span><b id="c3">0</b></div><div><span>Clone 7</span><b id="c7">0</b></div><div><span>Unlabelled</span><b id="unknown">0</b></div></section>
+<section class="camera-card">
+<div class="camera-head"><span id="sourceLabel">Camera preview</span><span id="trackingLabel">Ready</span></div>
+<div id="stage" class="stage"><video id="video" playsinline muted></video><canvas id="view" aria-label="Camera overlay"></canvas><div id="placeholder" class="placeholder"><div class="cam-icon">◎</div><strong>Face the selected row</strong><p>Hold your phone sideways. Include the lower trunks and walk slowly in one direction.</p></div></div>
+<div class="camera-footer"><span><i class="legend"></i> Trunk track</span><span><i class="legend count"></i> Counted</span><span><i class="line"></i> Counting gate</span></div>
+<div class="controls"><button id="start" class="primary">Start camera</button><button id="pause" disabled>Pause</button><button id="stop" disabled>Save row</button></div>
+<div id="cameraMessage" class="camera-message" role="status" aria-live="polite" hidden></div>
+<div class="controls reset-controls"><button id="resetCounter">Reset counter</button></div>
+<div class="controls secondary"><button id="demo">Try demo</button><label class="filebutton">Open video <input id="file" type="file" accept="video/*"></label><button id="annotate" disabled>Annotate frame</button></div>
+<div class="controls secondary"><label class="filebutton">Record video for offline analysis <input id="record" type="file" accept="video/*" capture="environment"></label></div>
+<div class="corrections"><span>Manual correction</span><button id="minus" aria-label="Remove one count">−1</button><button id="plus" aria-label="Add one count">+1</button></div>
+</section>
+<section class="panel"><div class="section-title"><h2>Row setup</h2><span id="lockStatus">Editable</span></div>
+<div class="fields"><label>Row ID<input id="rowId" value="Row 01" maxlength="60"></label><label>Known clone<select id="clone"><option value="Unknown">Unknown</option><option value="Clone 3">Clone 3</option><option value="Clone 7">Clone 7</option><option value="Mixed">Mixed / unknown by tree</option></select></label></div>
+<label>Trunks move across screen<select id="direction"><option value="lr">Left → right</option><option value="rl">Right → left</option></select></label>
+<details id="settings"><summary>Detection and row controls</summary>
+<p class="hint">Move the green band to the lower trunks. Adjust apparent trunk width to exclude smaller background trees. Keep the visible base in the band to avoid counting forked branches individually.</p>
+<label>Band top <output id="topVal"></output><input type="range" id="roiTop" min="10" max="75" value="38"></label>
+<label>Band bottom <output id="bottomVal"></output><input type="range" id="roiBottom" min="40" max="98" value="90"></label>
+<label>Minimum trunk width <output id="minVal"></output><input type="range" id="minWidth" min="1" max="8" step=".5" value="2"></label>
+<label>Maximum trunk width <output id="maxVal"></output><input type="range" id="maxWidth" min="4" max="20" value="11"></label>
+<label>Sensitivity <output id="sensitivityVal"></output><input type="range" id="sensitivity" min="1" max="100" value="52"></label>
+<label>Gate position <output id="gateVal"></output><input type="range" id="gate" min="24" max="76" value="50"></label>
+<label class="check"><input type="checkbox" id="mergeForks" checked> Group stems only when a shared lower trunk is visible</label>
+<button id="calibrate">Use saved annotation widths</button>
+</details></section>
+<section class="panel"><div class="section-title"><h2>Individual trees</h2><span id="treeLogCount">0 active</span></div><p class="hint">Review each count and set the verified clone. Remove an extra count if two stems were incorrectly counted as two trees.</p><div id="treeLog" class="history tree-log"></div></section>
+<section class="panel"><div class="section-title"><h2>Training examples</h2><span id="annotationCount">0 saved</span></div><p class="hint">Freeze a frame and box one rooted tree at a time. For a fork, box the shared lower trunk and mark it as multi-stem. Clone labels are your verified input, not automatic predictions.</p><div class="examples" id="examples"></div><div class="controls"><button id="exportAnnotations">Export examples</button><button id="clearAnnotations">Clear examples</button></div></section>
+<section class="panel"><div class="section-title"><h2>Saved rows</h2><button id="exportRows">Export CSV</button></div><div id="history" class="history"><p class="hint">No field sessions saved yet.</p></div><div class="controls"><button id="newRow">New empty row</button><button id="exportEvents">Export tree events</button></div></section>
+<footer>All video processing, private model imports and field records stay on this device. Camera images are not uploaded. Check missed trees, artifacts and duplicate counts; clone identity is verified manually.</footer>
+</main>
+<dialog id="annotationDialog"><form method="dialog"><div class="section-title"><h2>Label a tree</h2><button id="cancelAnnotation" value="cancel">Cancel</button></div><p class="hint">Drag a box around the lower trunk of one rooted tree. Include the junction if two stems share a base.</p><canvas id="annotationCanvas"></canvas><label>Verified clone<select id="annotationClone"><option value="Unknown">Unknown</option><option>Clone 3</option><option>Clone 7</option></select></label><label class="check"><input type="checkbox" id="multiStem"> Multi-stem / forked tree</label><button id="saveAnnotation" type="button" class="primary">Save labelled example</button><p class="hint" id="annotationStatus">Draw a box to save.</p></form></dialog>
+<script src="./ort.wasm.min.js"></script><script src="./yolo.js"></script><script src="./vision.js"></script><script src="./app.js"></script>
+</body></html>
+
