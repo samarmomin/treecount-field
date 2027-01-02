@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14382a">
+<title>TreeCount Field</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#102b23;--panel:#193a2e;--line:#345449;--text:#f4f7ef;--muted:#b1c5b8;--green:#9fe4b0;--accent:#b1e1a0;--amber:#ffcd7d;--danger:#e38a83}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,sans-serif}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button{cursor:pointer;touch-action:manipulation;border:0;border-radius:14px;font-weight:750;min-height:52px;padding:15px;background:var(--accent);color:#163526;font-size:17px;width:100%;box-shadow:0 4px 0 #0c241b}button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}button.secondary{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none;font-size:14px}button.stop{background:#f09990;color:#401f1c}a{color:var(--green);font-size:13px;text-underline-offset:3px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:21px;letter-spacing:-.8px;line-height:1.1}header small{display:block;font-size:11px;color:var(--muted);margin-top:3px}.state{display:flex;align-items:center;gap:6px;font-size:11px;max-width:130px;text-align:right;color:var(--muted)}.dot{width:8px;height:8px;flex:none;background:#a4baaa;border-radius:50%}.dot.ready{background:#abefa8}.dot.warn{background:var(--amber)}
+main{width:min(100%,650px);margin:0 auto;padding:18px;display:grid;gap:14px}section{min-width:0}.metrics{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px 19px;display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:center}.eyebrow{font-size:11px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.big{font-size:clamp(58px,16vw,90px);line-height:1;font-weight:780;letter-spacing:-4px;font-variant-numeric:tabular-nums}.smallmetric{font:700 21px/1.15 ui-monospace,SFMono-Regular,monospace;color:#d3edd5;font-variant-numeric:tabular-nums}.submetrics{display:grid;gap:12px;padding-left:12px;border-left:1px solid var(--line)}.field{display:grid;gap:7px;font-size:13px;font-weight:650;color:var(--muted)}input,select{width:100%;min-width:0;background:#193a2e;color:var(--text);border:1px solid #4d6c5a;border-radius:12px;padding:12px 13px;min-height:49px;font-size:16px}input::placeholder{color:#a9b7ab}.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.help{font-size:13px;color:var(--muted);line-height:1.5;margin:0}.notice{min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:#d6e7dd;font-size:13px}.notice.warn{background:#4c3825;border-color:#846044;color:#ffe3b0}.notice:empty{display:none}
+#scene{position:relative;display:grid;place-items:center;background:#0a1b16;border:1px solid var(--line);border-radius:17px;isolation:isolate;overflow:hidden;min-height:165px;aspect-ratio:16/9}#cameraView,#overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#cameraView{z-index:0}#overlay{z-index:1;pointer-events:none}#scenePrompt{z-index:2;text-align:center;max-width:260px;padding:15px;color:var(--muted)}#scenePrompt strong{display:block;color:var(--text);font-size:16px;margin-bottom:5px}#liveTag{position:absolute;z-index:3;left:10px;top:10px;font-size:11px;font-weight:700;background:#173026de;border:1px solid #729982;color:#d6f1d7;border-radius:16px;padding:5px 8px}.statusline{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px}.statusline>span:last-child{text-align:right;font-variant-numeric:tabular-nums}.context{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#cfe3d6;font-size:13px;font-weight:650}.context .pill{border:1px solid var(--line);border-radius:20px;padding:4px 10px;background:var(--panel)}
+.controls{display:grid;gap:10px;padding-bottom:max(env(safe-area-inset-bottom),4px)}.footerlinks{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--muted)}.model{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:13px}.upload{position:relative;display:block;padding:12px;text-align:center;border:1px solid #789c80;border-radius:10px;color:var(--text);font-weight:700;margin-top:8px}.upload input{position:absolute;height:100%;width:100%;inset:0;opacity:0;cursor:pointer}.result{padding:14px;border:1px solid #4c7857;background:#224837;border-radius:14px;color:#def0da}.result strong{font-size:17px}.test{background:#473421;padding:10px;border:1px solid #9f783a;border-radius:10px;font-size:12px}.test input{font-size:11px;padding:5px;min-height:26px}
+body.scanning header{padding-top:10px;padding-bottom:10px}body.scanning main{height:calc(100dvh - 60px);max-height:calc(100dvh - 60px);overflow:auto;display:flex;flex-direction:column;gap:9px;padding:10px 12px 4px}body.scanning .metrics{padding:10px 15px;border-radius:14px;flex:none}body.scanning .big{font-size:clamp(45px,11vw,66px)}body.scanning .submetrics{gap:6px}body.scanning .smallmetric{font-size:17px}body.scanning #viewBlock{flex:1;display:flex;flex-direction:column;min-height:150px}body.scanning #scene{flex:1;aspect-ratio:auto;min-height:120px}body.scanning .notice{font-size:12px;min-height:0;padding:8px 10px}body.scanning .controls{flex:none;margin-top:auto}body.scanning .footerlinks{display:none}
+@media(orientation:landscape) and (max-height:520px){body.scanning main{max-width:none;height:calc(100dvh - 55px);display:grid;grid-template-columns:1fr 2fr;grid-template-rows:auto 1fr auto;gap:8px}body.scanning .metrics{grid-row:2;grid-column:1;align-self:start}body.scanning .context{grid-row:1;grid-column:1}body.scanning #viewBlock{grid-row:1/4;grid-column:2;min-height:0}body.scanning .notice{grid-column:1;grid-row:3;align-self:start}body.scanning .controls{grid-column:1;grid-row:4}body.scanning #viewBlock{grid-row:1/5}body.scanning .big{font-size:44px}body.scanning .metrics{padding:8px}}
+</style>
+</head>
+<body>
+<header><div><h1>TreeCount Field</h1><small id="subtitle">Live tree counter</small></div><span class="state"><span id="dot" class="dot"></span><span id="modelStatus">Loading YOLO…</span></span></header>
+<main>
+<section class="context" id="context" hidden><span class="pill" id="contextZone"></span><span class="pill" id="contextClone"></span><span class="pill" id="direction">Finding direction…</span></section>
+<section class="metrics" aria-label="Survey counts">
+<div><div class="eyebrow">Trees this survey</div><div id="count" class="big">0</div></div>
+<div class="submetrics"><div><div class="eyebrow">Multi-stem</div><div class="smallmetric" id="forks">0</div></div><div><div class="eyebrow">Next tree ID</div><div class="smallmetric" id="nextId">000001</div></div></div>
+</section>
+<section class="model" id="modelSetup" hidden><strong>One-time model setup</strong><p class="help">Choose the trained TreeCount ONNX weights. They stay on this device.</p><label class="upload">Load model<input type="file" id="weights" accept=".onnx"></label></section>
+<section id="setup">
+<div class="setup-grid"><label class="field">Zone<input id="zone" type="text" value="Zone 01" list="zones" maxlength="64" autocomplete="off"><datalist id="zones"></datalist></label><label class="field">Clone<select id="clone"><option>Unknown</option><option>Clone 3</option><option>Clone 7</option></select></label></div>
+</section>
+<section id="viewBlock">
+<div id="scene"><video id="cameraView" muted playsinline autoplay hidden></video><canvas id="overlay" width="960" height="540" aria-label="Tree detection overlay" hidden></canvas><div id="scenePrompt"><strong>One row at a time</strong>Keep the lower trunks and ground visible. Start before the first tree; stop after the last tree has crossed the centre line.</div><span id="liveTag" hidden>YOLO LIVE</span></div>
+<div class="statusline"><span id="gps">Zone GPS on start</span><span id="speed">Ready</span></div>
+</section>
+<div id="notice" class="notice" aria-live="polite">Choose a zone and clone, then start walking alongside one row.</div>
+<section id="result" class="result" hidden><strong id="resultSummary"></strong><p class="help">Saved to your local inventory. Review or export in the inference runner before using final totals.</p></section>
+<div class="controls">
+<button id="start" disabled>Start survey</button>
+<button id="stop" class="stop" hidden>Stop & save</button>
+<button id="resume" hidden>Resume</button>
+<button id="next" hidden>Next row / survey</button>
+<button id="backup" class="secondary" hidden>Export inventory backup</button>
+</div>
+<div class="footerlinks"><span id="offline">Preparing offline…</span><a id="runner" href="../simple-counter/?v=4">Inference runner</a></div>
+<section id="testPanel" class="test" hidden>Isolated test inventory. Test a recorded clip using the live counting logic.<input id="testVideo" type="file" accept="video/*,.mov,.mp4" aria-label="Test video"></section>
+</main>
+<script src="../yolo-preview/ort.wasm.min.js"></script>
+<script>/* TreeCount experimental one-class YOLO11n detector. All inference is local.
+ * Supports the fixed [1,3,640,640] FP32 input and [1,5,8400] raw export. */
+(function(root,factory){const api=factory();if(typeof module!=='undefined')module.exports=api;else root.TreeYolo=api})(globalThis,function(){
+  const S=640, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function geometry(w,h){const r=Math.min(S/w,S/h),nw=Math.round(w*r),nh=Math.round(h*r);return {nw,nh,px:Math.floor((S-nw)/2),py:Math.floor((S-nh)/2),sx:nw/w,sy:nh/h}}
+  function iou(a,b){let iw=Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l)),ih=Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));let i=iw*ih;return i/((a.r-a.l)*(a.b-a.t)+(b.r-b.l)*(b.b-b.t)-i||1)}
+  function decodeRaw(t,g,w,h,offsetY,fullH,cfg){
+    const d=t.data,dims=t.dims;if(dims.length!==3||dims[0]!==1||dims[1]!==5)throw Error('Expected raw one-class YOLO output [1,5,N] (not a COCO or NMS export).');
+    const N=dims[2], candidates=[],threshold=cfg.yoloConfidence??.3;
+    for(let i=0;i<N;i++){
+      const p=d[4*N+i];if(!Number.isFinite(p)||p<threshold||p>1.001)continue;
+      const cx=d[i],cy=d[N+i],bw=d[2*N+i],bh=d[3*N+i];if(![cx,cy,bw,bh].every(Number.isFinite)||bw<=0||bh<=0)continue;
+      let l=clamp((cx-bw/2-g.px)/g.sx,0,w),r=clamp((cx+bw/2-g.px)/g.sx,0,w),
+          top=clamp((cy-bh/2-g.py)/g.sy,0,h),bottom=clamp((cy+bh/2-g.py)/g.sy,0,h);
+      if(r-l<2||bottom-top<5)continue;
+      let width=(r-l)/w;
+      if(cfg.minWidth!=null&&width<cfg.minWidth||cfg.maxWidth!=null&&width>cfg.maxWidth)continue;
+      candidates.push({l,r,t:top,b:bottom,score:p});
+    }
+    const kept=[];candidates.sort((a,b)=>b.score-a.score);
+    for(let c of candidates.slice(0,1000)){if(kept.some(k=>iou(k,c)>.45))continue;kept.push(c);if(kept.length>=100)break}
+    return kept.map(c=>({x:(c.l+c.r)/(2*w),w:(c.r-c.l)/w,y:(c.t+offsetY)/fullH,h:(c.b-c.t)/fullH,score:c.score,stems:1})).sort((a,b)=>a.x-b.x);
+  }
+  function validateModel(next){
+    const m=next.inputMetadata?.[0],o=next.outputMetadata?.[0];
+    if(next.inputNames.length!==1||next.outputNames.length!==1||m?.shape?.join(',')!=='1,3,640,640'||o?.shape?.length!==3||o?.shape?.[1]!==5||m?.type!=='float32')
+      throw Error('Use the exported TreeCount YOLO11n one-class FP32 640 ONNX model.');
+  }
+  // The inference worker owns its WASM runtime. Camera preview and the main UI
+  // are independent of inference latency; only one input is ever in flight.
+  function workerMain(){
+    let session;
+    self.onmessage=async ({data:m})=>{
+      try{
+        if(m.kind==='load'){
+          importScripts(m.runtime);
+          ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=m.paths;
+          session=await ort.InferenceSession.create(new Uint8Array(m.buffer),{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+          const x=session.inputMetadata?.[0],y=session.outputMetadata?.[0];
+          if(session.inputNames.length!==1||session.outputNames.length!==1||x?.shape?.join(',')!=='1,3,640,640'||y?.shape?.length!==3||y?.shape?.[1]!==5||x?.type!=='float32')
+            throw Error('Use the exported TreeCount YOLO11n one-class FP32 640 ONNX model.');
+          self.postMessage({id:m.id,ok:true});
+        }else if(m.kind==='run'){
+          const start=performance.now();
+          const output=await session.run({[session.inputNames[0]]:new ort.Tensor('float32',m.input,[1,3,640,640])});
+          const t=output[session.outputNames[0]],data=new Float32Array(t.data);
+          self.postMessage({id:m.id,ok:true,data,dims:t.dims,ms:performance.now()-start},[data.buffer]);
+        }
+      }catch(e){self.postMessage({id:m.id,ok:false,error:e.message||String(e)})}
+    };
+  }
+  class WorkerSession{
+    constructor(){
+      const u=URL.createObjectURL(new Blob(['('+workerMain.toString()+')()'],{type:'application/javascript'}));
+      try{this.worker=new Worker(u)}finally{URL.revokeObjectURL(u)}
+      this.seq=0;this.pending=new Map();this.dead=false;
+      const fail=e=>{this.dead=true;for(const p of this.pending.values()){clearTimeout(p.timer);p.reject(Error(e.message||'Inference worker stopped'))}this.pending.clear()};
+      this.worker.onerror=fail;this.worker.onmessageerror=fail;
+      this.worker.onmessage=({data:m})=>{const p=this.pending.get(m.id);if(!p)return;clearTimeout(p.timer);this.pending.delete(m.id);m.ok?p.resolve(m):p.reject(Error(m.error))};
+    }
+    call(kind,args,transfer=[]){return new Promise((resolve,reject)=>{
+      if(this.dead){reject(Error('Inference worker stopped'));return}
+      const id=++this.seq,timer=setTimeout(()=>{this.pending.delete(id);reject(Error('Inference worker timed out'));this.release()},kind==='load'?90000:60000);
+      this.pending.set(id,{resolve,reject,timer});
+      try{this.worker.postMessage({id,kind,...args},transfer)}catch(e){clearTimeout(timer);this.pending.delete(id);reject(e)}
+    })}
+    release(){this.dead=true;for(const p of this.pending.values()){clearTimeout(p.timer);p.reject(Error('Inference worker closed'))}this.pending.clear();this.worker.terminate()}
+  }
+  class Detector{
+    constructor(){this.session=null;this.name=null;this.canvas=null;this.loading=false;this.milliseconds=0;this.backend='';this.worker=null}
+    async load(buffer,name){
+      if(!globalThis.ort)throw Error('Local ONNX Runtime not available. Open the HTTPS app while online once.');
+      if(this.loading)throw Error('Model is already loading.');
+      this.loading=true;
+      try{
+        const paths=new URL('../yolo-preview/',location.href).href;
+        let worker=null,next=null;
+        try{
+          worker=new WorkerSession();
+          await worker.call('load',{buffer,runtime:new URL('ort.wasm.min.js',paths).href,paths});
+          next=worker;
+        }catch(e){
+          worker?.release();worker=null;
+          console.warn('Background inference unavailable; using compatibility mode.',e.message);
+          ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=paths;
+          next=await ort.InferenceSession.create(new Uint8Array(buffer),{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+          try{validateModel(next)}catch(e){await next.release();throw e}
+        }
+        if(this.session)await this.session.release();
+        this.session=next;this.worker=worker;this.backend=worker?'background worker':'compatibility mode';this.name=name;return this;
+      }finally{this.loading=false}
+    }
+    async detect(frame,cfg){
+      if(!this.session)throw Error('Load the TreeCount ONNX weights first.');
+      const w=frame.width,H=frame.height,y=Math.max(0,Math.floor(H*cfg.roiTop)),h=Math.max(1,Math.min(H-y,Math.round(H*cfg.roiBottom)-y));
+      const g=geometry(w,h),c=this.canvas||(this.canvas=document.createElement('canvas'));if(c.width!==S)c.width=S;if(c.height!==S)c.height=S;
+      const ctx=c.getContext('2d',{willReadFrequently:true});ctx.fillStyle='rgb(114,114,114)';ctx.fillRect(0,0,S,S);ctx.drawImage(frame,0,y,w,h,g.px,g.py,g.nw,g.nh);
+      const rgba=ctx.getImageData(0,0,S,S).data,t=new Float32Array(3*S*S),n=S*S;
+      for(let i=0,j=0;i<n;i++,j+=4){t[i]=rgba[j]/255;t[n+i]=rgba[j+1]/255;t[2*n+i]=rgba[j+2]/255}
+      const started=performance.now();let out;
+      if(this.worker){out=await this.worker.call('run',{input:t},[t.buffer]);this.milliseconds=out.ms}
+      else{const result=await this.session.run({[this.session.inputNames[0]]:new ort.Tensor('float32',t,[1,3,S,S])});out=result[this.session.outputNames[0]];this.milliseconds=performance.now()-started}
+      return decodeRaw(out,g,w,h,y,H,cfg)
+    }
+  }
+  // Private weights selected on the phone are stored in IndexedDB, not uploaded.
+  function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open('treecount-models-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('weights');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+  async function storeWeights(name,buffer){const d=await db();try{await new Promise((resolve,reject)=>{const tx=d.transaction('weights','readwrite');tx.objectStore('weights').put({name,buffer},'active');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}finally{d.close()}}
+  async function loadWeights(){const d=await db();try{return await new Promise((resolve,reject)=>{const r=d.transaction('weights','readonly').objectStore('weights').get('active');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}finally{d.close()}}
+  return {Detector,geometry,decodeRaw,storeWeights,loadWeights};
+});
+
+
+</script><script>/* TreeCount Simple: foreground-row filtering, explicit fork evidence and directional counting.
+ * Coordinates are normalized to the full uncropped frame. No learned fork model is claimed. */
+(function(root,factory){const api=factory();if(typeof module!=='undefined')module.exports=api;else root.SimpleVision=api})(globalThis,function(){
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const defaults={base:.76,tilt:0,tolerance:.20,minWidth:.018,maxWidth:.18,confidence:.30,roiTop:.30,roiBottom:.96,gate:.5,direction:'rl',maxLean:20,filter:true};
+const baseY=(x,c)=>clamp(c.base+c.tilt*(x-.5),.05,.99);
+const union=(a,b)=>{let l=Math.min(a.x-a.w/2,b.x-b.w/2),r=Math.max(a.x+a.w/2,b.x+b.w/2),t=Math.min(a.y,b.y),d=Math.max(a.y+a.h,b.y+b.h);return{x:(l+r)/2,w:r-l,y:t,h:d-t,score:Math.min(a.score,b.score),stems:(a.stems||1)+(b.stems||1),members:[...(a.members||[a]),...(b.members||[b])]}};
+function stats(im,x,y,w){const cx=clamp(Math.round(x*im.width),0,im.width-1),cy=clamp(Math.round(y*im.height),0,im.height-1),half=Math.max(1,Math.round(w*im.width/2));let a=[0,0,0],n=0;for(let xx=Math.max(0,cx-half);xx<=Math.min(im.width-1,cx+half);xx++){let j=(cy*im.width+xx)*4;for(let k=0;k<3;k++)a[k]+=im.data[j+k];n++}return a.map(v=>v/n)}
+const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+function edgeProfile(im,b,y){let best=null;for(let i=-4;i<=4;i++){let x=b.x+i*b.w*.16,mid=stats(im,x,y,b.w*.48),l=stats(im,x-b.w*.70,y,b.w*.25),r=stats(im,x+b.w*.70,y,b.w*.25),contrast=Math.min(dist(mid,l),dist(mid,r));if(!best||contrast>best.contrast)best={x,contrast};}return best;}
+function estimateLean(im,b){if(!im)return null;const top=b.y+b.h*.22,bottom=b.y+b.h*.78;if(bottom-top<.04)return null;let a=edgeProfile(im,b,top),d=edgeProfile(im,b,bottom);if(a.contrast<25||d.contrast<25)return null;return Math.atan2(Math.abs(a.x-d.x)*im.width,(bottom-top)*im.height)*180/Math.PI;}
+function rowFilter(boxes,c,im){return boxes.map(b=>{const endpoint=b.y+b.h,offset=endpoint-baseY(b.x,c),lean=estimateLean(im,b);let reason=!c.filter?'':(b.w<c.minWidth?'distant / narrow':b.w>c.maxWidth?'too wide':Math.abs(offset)>c.tolerance?'outside row':lean!==null&&lean>c.maxLean?'skew / review':'');return {...b,offset,lean,reason,accepted:!reason,stems:b.stems||1};});}
+// A shared-base suggestion requires two distinct upper columns AND sustained lower bridge contrast.
+// Ambiguous close stems are never merged automatically by this pilot.
+function forkEvidence(im,a,b){if(!im)return {plausible:false,visible:false};if(a.x>b.x)[a,b]=[b,a];const gap=b.x-a.x,span=gap+(a.w+b.w)/2,top=Math.max(a.y,b.y),bottom=Math.min(a.y+a.h,b.y+b.h),h=bottom-top;
+ if(gap<Math.min(a.w,b.w)*.42||gap>Math.max(a.w,b.w)*2.4||h<.12||Math.abs(a.y+a.h-b.y-b.h)>.10)return {plausible:false,visible:false};
+ let split=0,bridge=0;const center=(a.x+b.x)/2,halfGap=Math.max(.002,(gap-(a.w+b.w)*.42)*.45);
+ for(const f of [.20,.32,.42,.62,.74,.84,.92]){const y=top+h*f,ca=stats(im,a.x,y,a.w*.44),cb=stats(im,b.x,y,b.w*.44),m=stats(im,center,y,halfGap),mean=ca.map((v,i)=>(v+cb[i])/2),l=stats(im,a.x-a.w*.82,y,a.w*.23),r=stats(im,b.x+b.w*.82,y,b.w*.23),edge=Math.min(dist(mean,l),dist(mean,r));
+  if(f<.5&&dist(m,ca)>30&&dist(m,cb)>30)split++;
+  if(f>.5&&dist(m,mean)<18&&dist(ca,cb)<38&&edge>32)bridge++;
+ }
+ return {plausible:true,visible:split>=2&&bridge>=3&&span<.26,split,bridge};}
+function suggestForks(boxes,im){const out=[];for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const e=forkEvidence(im,boxes[i],boxes[j]);if(e.plausible&&e.visible)out.push({a:i,b:j,...e});}return out;}
+function groupDetections(boxes,im,tracked=[],t=0){let used=new Set(),groups=[];const tryPair=(i,j,confirmed=false)=>{if(i===j||used.has(i)||used.has(j))return false;let g=union(boxes[i],boxes[j]);groups.push({...g,confirmed,likelyFork:!confirmed});used.add(i);used.add(j);return true};
+ // Preserve an explicitly confirmed pair while its two component detections match the moving group.
+ for(const a of tracked.filter(x=>x.confirmed&&x.stems>1&&t-x.last<1.3)){const px=a.x+a.v*Math.max(0,t-a.last),p=boxes.map((b,i)=>({b,i})).filter(({b,i})=>!used.has(i)&&Math.abs(b.x-px)<a.w*.70+.025&&Math.abs(b.y+b.h-a.y-a.h)<.10);if(p.length===2&&Math.abs(p[0].b.x-p[1].b.x)<a.w*1.20)tryPair(p[0].i,p[1].i,true);}
+ for(const p of suggestForks(boxes,im).sort((a,b)=>b.bridge+b.split-a.bridge-a.split))tryPair(p.a,p.b);for(let i=0;i<boxes.length;i++)if(!used.has(i))groups.push(boxes[i]);return groups.sort((a,b)=>a.x-b.x);}
+// A directional crossing can count a temporally persistent track once. Retain briefly through occlusion.
+class Tracker{
+ constructor(c){this.c=c;this.tracks=[];this.next=1;this.events=[];this.t=null;this.motion=0;this.reverse=false;}
+ update(dets,t){const c=this.c,s=c.direction==='lr'?1:-1;const g=c.gate,hy=.025,edges=[],used=new Set(),matched=new Set(),velocity=[];let emitted=[];
+  for(const a of this.tracks){const dt=clamp(t-a.last,0,2),pred=a.x+a.v*dt;for(let i=0;i<dets.length;i++){const b=dets[i],dx=Math.abs(pred-b.x),dy=Math.abs((a.y+a.h)-(b.y+b.h)),dw=Math.abs(a.w-b.w);if(dx<Math.max(.055,Math.min(.18,a.w*1.2+Math.abs(a.v)*dt+.035))&&dy<.17&&dw<Math.max(.055,a.w*1.3))edges.push({a,i,cost:dx+dy*.35+dw*.22});}}
+  edges.sort((a,b)=>a.cost-b.cost);
+  for(const {a,i} of edges){if(used.has(i)||matched.has(a.id))continue;const b=dets[i],dt=Math.max(.04,t-a.last),v=(b.x-a.x)/dt;velocity.push(v);a.v=.4*a.v+.6*clamp(v,-1.3,1.3);Object.assign(a,{x:b.x,w:b.w,y:b.y,h:b.h,score:b.score,stems:Math.max(a.stems,b.stems||1),confirmed:!!(a.confirmed||b.confirmed),likelyFork:!!(a.likelyFork||b.likelyFork),members:b.members||a.members,last:t,hits:a.hits+1,misses:0});if(s*(a.x-g)<-hy)a.armed=true;if(a.armed&&!a.counted&&a.hits>=3&&s*(a.x-g)>hy&&s*a.v>.012){a.counted=true;let e={track:a.id,stems:a.stems,confidence:a.score,time:t,kind:'auto',id:'t'+a.id,confirmed:!!a.confirmed};this.events.push(e);emitted.push(e)}if(a.counted){let e=this.events.find(e=>e.track===a.id);if(e){e.stems=a.stems;e.confirmed=a.confirmed}}used.add(i);matched.add(a.id);}
+  for(const a of this.tracks)if(!matched.has(a.id))a.misses++;
+  for(let i=0;i<dets.length;i++)if(!used.has(i)){const b=dets[i];this.tracks.push({...b,id:this.next++,last:t,v:0,hits:1,misses:0,armed:s*(b.x-g)<-hy,counted:false});}
+  this.tracks=this.tracks.filter(a=>t-a.last<2.2);
+  if(velocity.length){velocity.sort((a,b)=>a-b);this.motion=.55*this.motion+.45*velocity[Math.floor(velocity.length/2)];}else this.motion*=.8;
+  this.reverse=s*this.motion<-.075;return{tracks:this.tracks.filter(a=>a.misses===0),events:emitted,reverse:this.reverse};
+ }
+ // Only explicit same-root confirmation may join ambiguous stems. Correct already counted events.
+ merge(ids,preferred=null){const selected=this.tracks.filter(a=>ids.includes(a.id));if(selected.length!==2)return null;const [a,b]=selected,keep=a.counted&&b.counted&&preferred!=null?(a.id===preferred?a:b):a.counted?a:b.counted?b:preferred===a.id?a:preferred===b.id?b:a.id<b.id?a:b,remove=keep===a?b:a,merged=union(a,b);const counted=selected.filter(x=>x.counted),event=this.events.find(e=>e.track===keep.id);if(event){event.stems=Math.max(2,merged.stems);event.confirmed=true}if(counted.length===2){this.events=this.events.filter(e=>e.track!==remove.id)}Object.assign(keep,merged,{confirmed:true,likelyFork:false,stems:Math.max(2,merged.stems),counted:counted.length>0,armed:a.armed||b.armed,hits:Math.max(a.hits,b.hits),last:Math.max(a.last,b.last)});this.tracks=this.tracks.filter(x=>x.id!==remove.id);return keep;}
+}
+function deduplicate(boxes){const out=[];for(const b of [...boxes].sort((a,b)=>b.score-a.score)){if(out.some(a=>{let ix=Math.max(0,Math.min(a.x+a.w/2,b.x+b.w/2)-Math.max(a.x-a.w/2,b.x-b.w/2)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),inter=ix*iy,iou=inter/(a.w*a.h+b.w*b.h-inter||1);return iou>.40||(Math.abs(a.x-b.x)<Math.min(a.w,b.w)*.35&&iy>Math.min(a.h,b.h)*.65)}))continue;out.push(b);}return out;}
+return{defaults,baseY,rowFilter,estimateLean,forkEvidence,suggestForks,groupDetections,union,Tracker,clamp,deduplicate};
+});
+</script><script>/* Private, device-local inventory. One serial per root, never recycled. */
+(function(root,factory){const api=factory();if(typeof module!=='undefined')module.exports=api;else root.TreeInventory=api})(globalThis,function(){
+'use strict';
+const serial=n=>String(n).padStart(6,'0'), stemSuffix=n=>{let s='';for(let i=n+1;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(97+(i-1)%26)+s;return s};
+const stemIds=(id,n)=>Array.from({length:Math.max(1,Math.min(99,Math.floor(n)||1))},(_,i)=>n>1?id+stemSuffix(i):id);
+const cloneValue=s=>['Clone 3','Clone 7','Unknown'].includes(s)?s:'Unknown';
+const zoneKey=s=>String(s||'Zone 01').trim().replace(/\s+/g,' ').toLowerCase();
+const req=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const done=t=>new Promise((res,rej)=>{t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||Error('Database transaction aborted'))});
+const validPoint=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;
+const distance=(a,b)=>{const r=Math.PI/180,dy=(b.lat-a.lat)*r,dx=(b.lon-a.lon)*r;return 6371000*2*Math.asin(Math.min(1,Math.sqrt(Math.sin(dy/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dx/2)**2)))};
+function geoSummary(points){const p=(points||[]).filter(validPoint);if(!p.length)return null;const good=p.filter(x=>x.accuracy==null||x.accuracy<=80),a=good.length?good:p;const median=xs=>{xs=xs.slice().sort((x,y)=>x-y);return (xs[Math.floor((xs.length-1)/2)]+xs[Math.floor(xs.length/2)])/2};const center={lat:median(a.map(x=>x.lat)),lon:median(a.map(x=>x.lon))};const radius=Math.max(...a.map(x=>distance(center,x)+(x.accuracy||0)));return {...center,samples:a.length,radius:Math.round(radius),accuracyKnown:a.every(x=>Number.isFinite(x.accuracy)),sources:[...new Set(a.map(x=>x.source))],lowAccuracy:!good.length};}
+const csvCell=v=>'"'+String(v??'').replace(/\r?\n/g,' ').replaceAll('"','""')+'"';
+function treeCSV(trees,zones){const rows=[['tree_id','stem_ids','stem_count','fork_status','clone','clone_source','zone','row','session_id','source','media_file','media_time_s','observed_at','status','merged_into','zone_latitude','zone_longitude','zone_radius_m','zone_gps_sources','location_precision','confidence','review_status']];for(const t of trees){const z=zones.find(z=>z.id===t.zone),g=geoSummary(z?.points);rows.push([t.id,stemIds(t.id,t.stems).join(';'),t.stems,t.forkStatus,t.clone,t.cloneSource,z?.name||t.zone,t.row,t.session,t.source,t.media,t.mediaTime,t.observedAt,t.status,t.mergedInto,g?.lat,g?.lon,g?.radius,g?.sources.join(';'),g?'zone estimate only':'unlocated',t.confidence,t.reviewStatus]);}return rows.map(r=>r.map(csvCell).join(',')).join('\r\n');}
+function stemCSV(trees,zones){const rows=[['stem_id','parent_tree_id','clone','zone','row','fork_status','status']];for(const t of trees.filter(t=>t.status==='active'))for(const id of stemIds(t.id,t.stems))rows.push([id,t.id,t.clone,zones.find(z=>z.id===t.zone)?.name||t.zone,t.row,t.forkStatus,t.status]);return rows.map(r=>r.map(csvCell).join(',')).join('\r\n');}
+function zoneGeoJSON(zones,trees){return {type:'FeatureCollection',features:zones.flatMap(z=>{const g=geoSummary(z.points);if(!g)return [];const ts=trees.filter(t=>t.zone===z.id&&t.status==='active');return [{type:'Feature',geometry:{type:'Point',coordinates:[g.lon,g.lat]},properties:{zone_id:z.id,zone:z.name,trees:ts.length,stems:ts.reduce((s,t)=>s+t.stems,0),clone_3:ts.filter(t=>t.clone==='Clone 3').length,clone_7:ts.filter(t=>t.clone==='Clone 7').length,unknown:ts.filter(t=>t.clone==='Unknown').length,location_precision:'zone representative, not tree position',observed_radius_m:g.radius,accuracy_known:g.accuracyKnown,samples:g.samples,gps_sources:g.sources.join(';')}}]})};}
+class Store{
+ constructor(name='treecount-inventory-v1'){this.name=name;this.db=null;this.trees=[];this.byId=new Map();this.zones=[];this.sessions=[];this.next=1;}
+ async open(){this.db=await new Promise((res,rej)=>{const r=indexedDB.open(this.name,1);r.onupgradeneeded=()=>{const d=r.result;for(const k of ['trees','zones','sessions','meta'])d.createObjectStore(k,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(Error('Inventory database blocked. Close other app tabs.'))});await this.refresh();return this;}
+ async refresh(){const t=this.db.transaction(['trees','zones','sessions','meta'],'readonly');const [tr,zo,se,meta]=await Promise.all([req(t.objectStore('trees').getAll()),req(t.objectStore('zones').getAll()),req(t.objectStore('sessions').getAll()),req(t.objectStore('meta').get('serial'))]);this.trees=tr.sort((a,b)=>a.number-b.number);this.byId=new Map(tr.map(x=>[x.id,x]));this.zones=zo;this.sessions=se;this.next=tr.reduce((n,x)=>Math.max(n,x.number+1),Math.max(meta?.next||1,1));return this;}
+ async setZone(name){const id=zoneKey(name);let z=this.zones.find(x=>x.id===id);if(z)return z;z={id,name:String(name||'Zone 01').trim().replace(/\s+/g,' '),points:[],createdAt:new Date().toISOString()};const t=this.db.transaction('zones','readwrite'),p=done(t),s=t.objectStore('zones'),existing=await req(s.get(id));if(existing)z=existing;else s.put(z);await p;this.zones=this.zones.filter(x=>x.id!==id).concat(z);return z;}
+ async addPosition(id,p){if(!validPoint(p))return null;const t=this.db.transaction('zones','readwrite'),end=done(t),s=t.objectStore('zones'),z=await req(s.get(id));if(!z){await end;return null}const prev=geoSummary(z.points);const outlier=prev&&distance(prev,p)>Math.max(500,3*prev.radius+200);if(outlier){await end;return {outlier:true,zone:z}};const last=z.points[z.points.length-1];if(last&&p.source===last.source&&distance(last,p)<7&&Math.abs((p.accuracy||0)-(last.accuracy||0))<10){await end;return {zone:z,skipped:true}};z.points=[...z.points,p].slice(-200);s.put(z);await end;this.zones=this.zones.filter(x=>x.id!==id).concat(z);return {zone:z};}
+ async saveSession(s){const t=this.db.transaction('sessions','readwrite'),end=done(t);t.objectStore('sessions').put(s);await end;this.sessions=this.sessions.filter(x=>x.id!==s.id).concat(s);return s;}
+ async addTrees(items){if(!items.length)return [];const t=this.db.transaction(['trees','meta'],'readwrite'),end=done(t),s=t.objectStore('trees'),m=t.objectStore('meta'),last=await req(m.get('serial'));let n=Math.max(last?.next||1,this.next,1);const out=[];for(const i of items){const stems=Math.max(1,Math.min(99,Math.floor(i.stems)||1)),record={...i,number:n,id:serial(n++),stems,clone:cloneValue(i.clone),status:'active',observedAt:i.observedAt||new Date().toISOString(),updatedAt:new Date().toISOString(),forkStatus:stems>1?(i.forkStatus||'suggested'):'single',reviewStatus:i.reviewStatus||'unverified'};s.add(record);out.push(record);}m.put({id:'serial',next:n});await end;this.next=n;this.trees.push(...out);for(const x of out)this.byId.set(x.id,x);return out;}
+ async edit(id,patch){const t=this.db.transaction('trees','readwrite'),end=done(t),s=t.objectStore('trees'),old=await req(s.get(id));if(!old){await end;throw Error('Tree no longer exists.')}const a={...old,...patch,id:old.id,number:old.number,updatedAt:new Date().toISOString()};a.stems=Math.max(1,Math.min(99,Math.floor(a.stems)||1));a.clone=cloneValue(a.clone);if(a.stems===1)a.forkStatus='single';s.put(a);await end;this.trees=this.trees.map(x=>x.id===id?a:x);this.byId.set(id,a);return a;}
+ async merge(keep,remove,stems,patch={}){const t=this.db.transaction('trees','readwrite'),end=done(t),s=t.objectStore('trees');const [a,b]=await Promise.all([req(s.get(keep)),req(s.get(remove))]);if(!a||!b||a.status!=='active'||b.status!=='active'||a.zone!==b.zone){await end;throw Error('Only active trees within the same zone can be merged.')}const updated={...a,...patch,stems:Math.max(2,Math.min(99,Math.floor(stems)||2)),forkStatus:'confirmed',reviewStatus:'reviewed',updatedAt:new Date().toISOString()},retired={...b,status:'merged',mergedInto:keep,updatedAt:updated.updatedAt};s.put(updated);s.put(retired);await end;this.trees=this.trees.map(x=>x.id===keep?updated:x.id===remove?retired:x);this.byId.set(keep,updated);this.byId.set(remove,retired);return updated;}
+ async backup(){await this.refresh();return {schema:'treecount-inventory-v1',exportedAt:new Date().toISOString(),next:this.next,trees:this.trees,zones:this.zones,sessions:this.sessions};}
+ async restore(data){if(data?.schema!=='treecount-inventory-v1'||!Array.isArray(data.trees)||!Array.isArray(data.zones)||!Array.isArray(data.sessions))throw Error('Invalid inventory backup.');await this.refresh();if(this.trees.length||this.zones.length||this.sessions.length||this.next!==1)throw Error('Restore is only allowed into an empty inventory.');const ids=new Set(),zi=new Set(data.zones.map(z=>z.id));for(const r of data.trees){if(!Number.isSafeInteger(r.number)||r.number<1||r.id!==serial(r.number)||ids.has(r.id)||!zi.has(r.zone))throw Error('Invalid or duplicate tree record.');ids.add(r.id);}const n=Math.max(Number.isSafeInteger(data.next)?data.next:1,1,...data.trees.map(r=>r.number+1)),t=this.db.transaction(['trees','meta','zones','sessions'],'readwrite'),end=done(t);for(const r of data.trees)t.objectStore('trees').add(r);for(const z of data.zones)t.objectStore('zones').add(z);for(const s of data.sessions)t.objectStore('sessions').add(s);t.objectStore('meta').put({id:'serial',next:n});await end;await this.refresh();}
+}
+return{Store,serial,stemIds,cloneValue,zoneKey,validPoint,distance,geoSummary,treeCSV,stemCSV,zoneGeoJSON};
+});
+</script><script>/* Field counter: automatic direction lock using consistent matched-trunk motion.
+   A new candidate must be observed at least three times and pass the gate.
+   No guarantee of identity across occlusion, a long pause, or repeated surveys. */
+(function(root,factory){const v=factory();if(typeof module!=='undefined')module.exports=v;else root.FieldTrack=v})(globalThis,function(){
+'use strict';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),median=a=>{const q=a.slice().sort((a,b)=>a-b);return q.length?q[Math.floor(q.length/2)]:0};
+class Tracker{
+ constructor(){this.tracks=[];this.next=1;this.direction=0;this.vote=0;this.votes=0;this.reverseVotes=0}
+ update(dets,t){
+  const gate=.5,band=.025,edges=[],used=new Set(),matched=new Set(),velocities=[],current=[];
+  // Expire before matching: do not attach a new tree to a stale track.
+  this.tracks=this.tracks.filter(a=>t-a.last<2.2);
+  for(const a of this.tracks){const dt=clamp(t-a.last,0,2),pred=a.x+a.v*dt;
+   for(let i=0;i<dets.length;i++){const b=dets[i],dx=Math.abs(pred-b.x),dy=Math.abs(a.y+a.h-b.y-b.h),dw=Math.abs(a.w-b.w);
+    if(dx<Math.max(.055,Math.min(.18,a.w*1.2+Math.abs(a.v)*dt+.035))&&dy<.17&&dw<Math.max(.055,a.w*1.3))edges.push({a,i,cost:dx+dy*.35+dw*.22})}}
+  edges.sort((a,b)=>a.cost-b.cost);
+  for(const {a,i} of edges){if(used.has(i)||matched.has(a.id))continue;const b=dets[i],dt=Math.max(.04,t-a.last),v=clamp((b.x-a.x)/dt,-1.3,1.3);
+   velocities.push(v);a.v=.4*a.v+.6*v;Object.assign(a,{x:b.x,w:b.w,y:b.y,h:b.h,score:b.score,stems:Math.max(a.stems,b.stems||1),members:b.members||a.members,minX:Math.min(a.minX,b.x),maxX:Math.max(a.maxX,b.x),last:t,hits:a.hits+1});matched.add(a.id);used.add(i);current.push(a)}
+  const motion=median(velocities),sign=Math.abs(motion)>.025?Math.sign(motion):0;
+  if(!this.direction){if(sign){this.votes=sign===this.vote?this.votes+1:1;this.vote=sign;if(this.votes>=2)this.direction=sign}else{this.votes=0;this.vote=0}}
+  if(this.direction){if(sign===-this.direction&&Math.abs(motion)>.045)this.reverseVotes++;else if(sign===this.direction)this.reverseVotes=0;else this.reverseVotes=Math.max(0,this.reverseVotes-1)}
+  const reverse=this.reverseVotes>=2,events=[];
+  for(const a of current){if(this.direction&&!reverse&&sign===this.direction&&!a.counted&&a.hits>=3&&this.direction*a.v>.012){
+    const crossed=this.direction===1?a.minX<gate-band&&a.x>gate+band:a.maxX>gate+band&&a.x<gate-band;
+    if(crossed){a.counted=true;events.push(a)}
+  }}
+  for(let i=0;i<dets.length;i++)if(!used.has(i)){const b=dets[i],a={...b,id:this.next++,last:t,v:0,hits:1,minX:b.x,maxX:b.x,stems:b.stems||1,counted:false};this.tracks.push(a);current.push(a)}
+  return {tracks:current,events,direction:this.direction,reverse,motion}
+ }
+}
+return{Tracker}
+});
+</script><script>(()=>{'use strict';
+const $=id=>document.getElementById(id),I=TreeInventory,V=SimpleVision,detector=new TreeYolo.Detector(),testMode=new URLSearchParams(location.search).get('test')==='1';
+const store=new I.Store(testMode?'treecount-inventory-test-v1':'treecount-inventory-v1'),video=$('cameraView'),canvas=$('overlay'),ctx=canvas.getContext('2d'),frame=document.createElement('canvas'),fc=frame.getContext('2d',{willReadFrequently:true});
+const opts={...V.defaults,yoloConfidence:V.defaults.confidence},now=()=>new Date().toISOString(),fmt=n=>Number(n).toLocaleString('en-IN');
+let state='idle',dbReady=false,modelLoading=true,session=null,tracker=null,stream=null,objectURL=null,testingClip=false,mediaTime=0,timer=null,inFlight=null,token=0,gpsWatch=null,wake=null,view=[],trackIDs=new Map(),nTrees=0,nForks=0,lastSample=0,rate=0,slow=0,gpsText='Zone GPS on start',speedText='Ready',warning='',lastGpsSave=0,offlineReady=false;
+const prefsKey=testMode?'tc-field-test-prefs':'tc-field-prefs';try{const p=JSON.parse(localStorage.getItem(prefsKey)||'{}');if(p.zone)$('zone').value=p.zone;if(p.clone)$('clone').value=I.cloneValue(p.clone)}catch{}
+function notice(message,warn=false){$('notice').textContent=message;$('notice').classList.toggle('warn',warn);warning=warn?message:''}
+function render(){
+ const ready=dbReady&&!modelLoading&&!!detector.session,active=['starting','active','paused','saving'].includes(state),done=state==='done';
+ document.body.classList.toggle('scanning',active);
+ $('count').textContent=fmt(nTrees);$('forks').textContent=fmt(nForks);$('nextId').textContent=I.serial(store.next);
+ $('modelStatus').textContent=modelLoading?'Loading YOLO…':detector.session?'YOLO ready': 'Model required';
+ $('dot').className='dot '+(ready?'ready':modelLoading?'':'warn');$('modelSetup').hidden=!!detector.session||modelLoading;
+ $('setup').hidden=active||done;$('start').hidden=active||done;$('start').disabled=!ready||state!=='idle';
+ $('context').hidden=!session;$('contextZone').textContent=session?.zoneName||'';$('contextClone').textContent=session?.clone||'';
+ $('direction').textContent=tracker?.direction===1?'Trunks move →':tracker?.direction===-1?'Trunks move ←':active?'Finding direction…':'Direction not established';
+ $('stop').hidden=!active||state==='starting';$('stop').disabled=state==='saving';$('stop').textContent=state==='saving'?'Saving…':'Stop & save';
+ $('resume').hidden=state!=='paused';$('resume').disabled=!!inFlight;$('next').hidden=!done;$('backup').hidden=!done;$('result').hidden=!done;
+ $('resultSummary').textContent=fmt(nTrees)+' trees · '+fmt(nForks)+' multi-stem';
+ $('liveTag').hidden=state!=='active'&&state!=='paused';$('liveTag').textContent=state==='paused'?'PAUSED':testingClip?'TEST SCAN':'YOLO LIVE';
+ $('gps').textContent=gpsText;$('speed').textContent=speedText;
+ $('offline').textContent=offlineReady?'Offline cache ready':'Offline cache preparing…';
+ $('scenePrompt').hidden=!!stream||!!objectURL;video.hidden=!stream&&!objectURL;canvas.hidden=state!=='active';
+ $('viewBlock').hidden=done;
+ $('testPanel').hidden=!testMode||state!=='idle';$('testVideo').disabled=!ready;
+}
+function setZones(){const opts=store.zones.map(z=>{const o=document.createElement('option');o.value=z.name;return o});$('zones').replaceChildren(...opts)}
+async function initModel(){try{const saved=await TreeYolo.loadWeights();if(saved)await detector.load(saved.buffer,saved.name)}catch(e){notice('Could not load the saved model. Import the ONNX weights again.',true)}finally{modelLoading=false;render()}}
+$('weights').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||modelLoading)return;modelLoading=true;render();try{const b=await f.arrayBuffer();await detector.load(b,f.name);try{await TreeYolo.storeWeights(f.name,b)}catch{notice('Model ready, but its cache could not be saved.',true)}if(!warning)notice('Model ready. Choose a zone and clone, then start.')}catch(e){notice('Model could not load: '+e.message,true)}finally{modelLoading=false;render()}};
+async function openStore(){try{await store.open();dbReady=true;setZones();if(store.sessions.some(s=>s.status==='active'))notice('A previous survey was interrupted. Saved tree IDs are retained; start with a new, uncounted row.',true)}catch(e){notice('Inventory unavailable. Counting disabled: '+e.message,true)}render()}
+async function lockScreen(){try{if(navigator.wakeLock&&state==='active'&&!wake&&document.visibilityState==='visible'){const w=await navigator.wakeLock.request('screen');if(state!=='active'){await w.release();return}wake=w;w.addEventListener('release',()=>{if(wake===w)wake=null})}}catch{}}
+function releaseScreen(){if(wake){const w=wake;wake=null;w.release().catch(()=>{})}}
+function stopGPS(){if(gpsWatch!==null){navigator.geolocation?.clearWatch(gpsWatch);gpsWatch=null}}
+function startGPS(){if(testingClip){gpsText='Test clip / no GPS';return}if(!navigator.geolocation){gpsText='Named zone only';return}const sid=session.id,zone=session.zone;gpsText='Finding zone GPS…';lastGpsSave=0;
+ gpsWatch=navigator.geolocation.watchPosition(async p=>{if(session?.id!==sid||state==='done'||Date.now()-lastGpsSave<12000)return;lastGpsSave=Date.now();try{const r=await store.addPosition(zone,{lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy,source:'live-phone-gps',time:now()});if(session?.id!==sid)return;if(r?.outlier){gpsText='GPS outside zone';notice('GPS is far from this zone. Check the zone name after the survey.',true)}else if(r)gpsText='Zone GPS ±'+Math.round(p.coords.accuracy)+' m';render()}catch{gpsText='GPS not saved';render()}},e=>{if(session?.id!==sid)return;gpsText=e.code===1?'GPS denied / named zone':'GPS unavailable / named zone';render()},{enableHighAccuracy:true,maximumAge:15000,timeout:15000})}
+function closeSource(){clearTimeout(timer);timer=null;stopGPS();releaseScreen();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.pause();video.srcObject=null;video.removeAttribute('src');if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}token++;canvas.hidden=true}
+function waitEvent(name,timeout=18000){return new Promise((yes,no)=>{let time;const clean=()=>{clearTimeout(time);video.removeEventListener(name,ok);video.removeEventListener('error',err)},ok=()=>{clean();yes()},err=()=>{clean();no(Error('Cannot decode camera or video.'))};video.addEventListener(name,ok,{once:true});video.addEventListener('error',err,{once:true});time=setTimeout(()=>{clean();no(Error('Camera or video is not available.'))},timeout)})}
+async function start(file=null){if(state!=='idle'||!dbReady||!detector.session||modelLoading)return;state='starting';nTrees=nForks=0;lastSample=rate=slow=0;view=[];trackIDs=new Map;tracker=new FieldTrack.Tracker;testingClip=!!file;mediaTime=0;gpsText='Starting…';speedText='Starting YOLO…';render();notice(testingClip?'Preparing isolated test clip.':'Opening camera…');
+ try{
+  await store.refresh();setZones();const zone=($('zone').value.trim()||'Zone 01').slice(0,64),clone=I.cloneValue($('clone').value);
+  try{localStorage.setItem(prefsKey,JSON.stringify({zone,clone}))}catch{}
+  if(!file&&!navigator.mediaDevices?.getUserMedia)throw Error('Camera requires HTTPS and camera permission.');
+  if(file){objectURL=URL.createObjectURL(file);video.src=objectURL;video.load();if(video.readyState<2)await waitEvent('loadeddata');if(!Number.isFinite(video.duration)||!video.videoWidth)throw Error('Unsupported test video.');video.pause()}
+  else{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:960},height:{ideal:540},frameRate:{ideal:24,max:30}}});video.srcObject=stream;await video.play();if(video.readyState<2)await waitEvent('loadeddata')}
+  const z=await store.setZone(zone);session={id:crypto.randomUUID(),zone:z.id,zoneName:z.name,row:'',clone,source:file?'video-test':'camera',media:file?.name||'',startedAt:now(),status:'active',model:detector.name,app:'field-counter-v1'};await store.saveSession(session);
+  state='active';token++;startGPS();notice('Keep walking in one direction. Trees count as they cross the centre line.');render();lockScreen();loop(token);
+ }catch(e){if(session){session.status='interrupted';await store.saveSession(session).catch(()=>{})}closeSource();session=null;tracker=null;state='idle';gpsText='Zone GPS on start';speedText='Ready';notice('Could not start: '+e.message,true);render()}}
+function fit(){const w=video.videoWidth,h=video.videoHeight,scale=Math.min(1,960/Math.max(w,h)),fw=Math.max(2,Math.round(w*scale)),fh=Math.max(2,Math.round(h*scale));if(frame.width!==fw)frame.width=fw;if(frame.height!==fh)frame.height=fh;fc.drawImage(video,0,0,fw,fh)}
+function draw(){if(canvas.width!==frame.width)canvas.width=frame.width;if(canvas.height!==frame.height)canvas.height=frame.height;const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+ // Same row filter as the inference runner; only accepted proposals are shown.
+ const a=V.baseY(0,opts),b=V.baseY(1,opts);ctx.strokeStyle='#96dfa5';ctx.lineWidth=Math.max(2,w*.0025);ctx.setLineDash([7,5]);ctx.beginPath();ctx.moveTo(0,a*h);ctx.lineTo(w,b*h);ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle='#ffd77a';ctx.beginPath();ctx.moveTo(w*.5,0);ctx.lineTo(w*.5,h);ctx.stroke();
+ for(const t of view){const id=trackIDs.get(t.id),color=id?'#80eed2':t.stems>1?'#ffd078':'#97eea0',x=(t.x-t.w/2)*w,y=t.y*h;ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,w*.003);ctx.strokeRect(x,y,t.w*w,t.h*h);const s=id||'tree',label=t.stems>1?s+' · '+t.stems+' stems?':s,f=Math.max(12,w*.021);ctx.font='bold '+f+'px system-ui';const width=Math.min(w,ctx.measureText(label).width+10),lx=Math.max(0,Math.min(w-width,x)),ly=Math.max(0,y-f-5);ctx.fillStyle='#122f26dd';ctx.fillRect(lx,ly,width,f+5);ctx.fillStyle=color;ctx.fillText(label,lx+5,ly+f);ctx.beginPath();ctx.arc(t.x*w,(t.y+t.h)*h,Math.max(3,w*.005),0,Math.PI*2);ctx.fill()}
+}
+function recordInput(t){return {session:session.id,zone:session.zone,row:session.row,source:testingClip?'test-auto':'auto',media:session.media,mediaTime:testingClip?mediaTime:null,clone:session.clone,cloneSource:'survey-default',stems:t.stems||1,stemsManual:false,forkStatus:t.stems>1?'suggested':'single',reviewStatus:'needs-review',confidence:t.score>0?Number(t.score.toFixed(3)):null,observedAt:now(),model:detector.name}}
+async function scan(g){
+ if(g!==token||state!=='active'||video.readyState<2||!video.videoWidth)return;
+ const sample=testingClip?mediaTime:performance.now()/1000;fit();const raw=await detector.detect(frame,{...opts,minWidth:.003,maxWidth:.30});if(g!==token)return;
+ const img=fc.getImageData(0,0,frame.width,frame.height),accepted=V.rowFilter(raw,opts,img).filter(b=>b.accepted),groups=V.groupDetections(accepted,img,tracker.tracks,sample),r=tracker.update(groups,sample);view=r.tracks;
+ const todo=r.events.filter(t=>!trackIDs.has(t.id));if(todo.length){const saved=await store.addTrees(todo.map(recordInput));saved.forEach((a,i)=>{trackIDs.set(todo[i].id,a.id);nTrees++;if(a.stems>1)nForks++})}
+ for(const t of view){const id=trackIDs.get(t.id),a=id?store.byId.get(id):null;if(a&&a.status==='active'&&!a.stemsManual&&t.stems>a.stems){await store.edit(a.id,{stems:t.stems,forkStatus:'suggested',reviewStatus:'needs-review'});if(a.stems===1)nForks++}}
+ if(r.reverse&&state==='active'){pause('Direction reversed. Stop this survey, or resume in the original direction from the last uncounted position.',true)}draw();render();
+}
+async function loop(g){timer=null;if(g!==token||state!=='active')return;const start=performance.now();
+ try{
+  if(testingClip){if(mediaTime>video.duration-.04){await stop();return}if(Math.abs(video.currentTime-mediaTime)>.015){const pending=waitEvent('seeked');video.currentTime=mediaTime;await pending}}
+  if(lastSample){const v=1000/Math.max(1,start-lastSample);rate=rate ? .65*rate+.35*v : v}lastSample=start;
+  const task=scan(g);inFlight=task;try{await task}finally{if(inFlight===task)inFlight=null}
+  if(g!==token)return;const elapsed=performance.now()-start;
+  if(testingClip){speedText=mediaTime.toFixed(1)+' / '+video.duration.toFixed(1)+' s';mediaTime+=.25}
+  else{const actual=rate||1000/Math.max(250,elapsed+50);speedText=actual.toFixed(1)+' detections/s';slow=actual<2?slow+1:0;if(slow>=3&&state==='active'&&!warning)notice('Detection is too slow for normal walking. Record normal video and process it in the inference runner instead.',true)}
+  render();if(state==='active'&&g===token)timer=setTimeout(()=>loop(g),testingClip?0:Math.max(45,250-elapsed,elapsed*.15));
+ }catch(e){if(g===token)pause('Counting paused: '+e.message,true)}
+}
+function pause(message,warn){if(state!=='active')return;state='paused';clearTimeout(timer);timer=null;releaseScreen();notice(message,warn);render()}
+async function stop(){if(!session||!['active','paused'].includes(state))return;state='saving';clearTimeout(timer);timer=null;notice('Saving this survey…');render();try{if(inFlight)await inFlight;session.status='finished';session.endedAt=now();session.direction=tracker?.direction===1?'lr':tracker?.direction===-1?'rl':'unknown';await store.saveSession(session);closeSource();state='done';speedText='Survey saved';notice(nTrees?'Survey saved. IDs continue in your next survey.':'No trees crossed the counting gate. Check the footage or use the inference runner.',!nTrees);render()}catch(e){state='paused';notice('Could not complete save: '+e.message+'. Your previously registered trees are retained.',true);render()}}
+$('start').onclick=()=>start();$('testVideo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(testMode&&f)start(f)};
+$('stop').onclick=stop;$('resume').onclick=()=>{if(state!=='paused'||inFlight)return;state='active';tracker.reverseVotes=0;lastSample=rate=slow=0;notice('Resume in the original direction. Do not walk back over counted trees.');render();lockScreen();loop(token)};
+$('next').onclick=async()=>{if(state!=='done')return;state='idle';session=null;tracker=null;trackIDs.clear();nTrees=nForks=0;gpsText='Zone GPS on start';speedText='Ready';notice('Choose the next zone or keep this one. Start a new, uncounted row.');await store.refresh();setZones();render()};
+$('backup').onclick=async()=>{try{const data=await store.backup(),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='TreeCount_inventory_backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);render()}catch(e){notice('Backup failed: '+e.message,true)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='active'&&!testingClip)pause('Survey paused because this app was hidden. Resume in the same direction.',true)});
+window.addEventListener('pagehide',()=>{closeSource()});
+if(testMode){$('subtitle').textContent='TEST MODE / separate inventory';$('runner').href='../simple-counter/?test=1&v=4'}
+if('serviceWorker'in navigator&&isSecureContext){navigator.serviceWorker.register('./sw.js').then(reg=>{const check=()=>{offlineReady=reg.active?.state==='activated';render()};check();navigator.serviceWorker.ready.then(check);navigator.serviceWorker.addEventListener('controllerchange',check)}).catch(()=>{$('offline').textContent='Offline cache unavailable'})}else $('offline').textContent='HTTPS required';
+render();openStore();initModel();
+})();
+
+</script>
+</body></html>
